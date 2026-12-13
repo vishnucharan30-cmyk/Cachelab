@@ -35,6 +35,8 @@ export class LFUCache extends BaseCache {
 
     if (oldList.isEmpty()) {
       this._freqToList.delete(oldFreq);
+      // Crucial invariant: if the bucket we just emptied was minFreq, no lower bucket exists
+      // and `node` itself is moving to oldFreq + 1, so minFreq must advance by exactly 1.
       if (this._minFreq === oldFreq) {
         this._minFreq += 1;
       }
@@ -47,6 +49,7 @@ export class LFUCache extends BaseCache {
       newList = new DoublyLinkedList();
       this._freqToList.set(newFreq, newList);
     }
+    // Appending at the tail preserves recency order inside the bucket (head.next = LRU).
     newList.appendLast(node);
   }
 
@@ -88,6 +91,8 @@ export class LFUCache extends BaseCache {
 
     let evictedKey = null;
     if (this._keyToNode.size >= this.capacity) {
+      // Evict BEFORE inserting the new key (otherwise minFreq=1 would evict the incoming key).
+      // removeFirst() picks the least recently used key among all keys tied at _minFreq.
       const minList = this._freqToList.get(this._minFreq);
       const evictedNode = minList.removeFirst();
       if (minList.isEmpty()) {
@@ -105,6 +110,7 @@ export class LFUCache extends BaseCache {
     }
     freqOneList.appendLast(node);
     this._keyToNode.set(key, node);
+    // Any newly inserted key starts at freq=1, which is guaranteed to be the new minimum.
     this._minFreq = 1;
 
     this._recordPut(key, evictedKey);

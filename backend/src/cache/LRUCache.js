@@ -61,11 +61,13 @@ export class LRUCache extends BaseCache {
 
     let evictedKey = null;
     if (this._map.size >= this.capacity) {
+      // head.next is always the least recently used entry; removeFirst() unlinks it in O(1).
       const lruNode = this._list.removeFirst();
       this._map.delete(lruNode.key);
       evictedKey = lruNode.key;
     }
 
+    // New entries enter at the tail (MRU) so recency order flows strictly head -> tail.
     const node = new ListNode(key, value);
     this._list.appendLast(node);
     this._map.set(key, node);

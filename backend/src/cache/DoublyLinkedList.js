@@ -22,6 +22,8 @@ export class ListNode {
  */
 export class DoublyLinkedList {
   constructor() {
+    // Dummy head/tail sentinels keep every real node sandwiched between two non-null nodes,
+    // eliminating head/tail null checks during O(1) insertion and unlinking.
     this.head = new ListNode(null, null, 0);
     this.tail = new ListNode(null, null, 0);
     this.head.next = this.tail;
@@ -41,6 +43,7 @@ export class DoublyLinkedList {
    * @param {ListNode} node
    */
   appendLast(node) {
+    // Rewire 4 pointers: old last <-> node <-> tail sentinel.
     const prevLast = this.tail.prev;
     prevLast.next = node;
     node.prev = prevLast;
@@ -55,6 +58,7 @@ export class DoublyLinkedList {
    * @returns {ListNode}
    */
   remove(node) {
+    // Bridge neighbors around `node`, then clear dangling pointers to avoid stale references.
     const prevNode = node.prev;
     const nextNode = node.next;
     prevNode.next = nextNode;
