@@ -4,7 +4,12 @@
   "description": "CacheLab core eviction algorithms and backend",
   "type": "module",
   "scripts": {
+    "start": "node src/index.js",
     "test": "node --test test/**/*.test.js",
     "trace": "node src/cache/traceCli.js"
+  },
+  "dependencies": {
+    "cors": "^2.8.6",
+    "express": "^5.3.0"
   }
 }

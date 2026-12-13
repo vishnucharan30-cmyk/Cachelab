@@ -3,6 +3,7 @@
   "version": "1.0.0",
   "private": true,
   "scripts": {
+    "start:backend": "npm --prefix backend start",
     "test": "npm --prefix backend test",
     "trace": "npm --prefix backend run trace"
   }
