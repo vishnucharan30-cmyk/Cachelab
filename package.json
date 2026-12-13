@@ -1,0 +1,9 @@
+{
+  "name": "cachelab",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "test": "npm --prefix backend test",
+    "trace": "npm --prefix backend run trace"
+  }
+}

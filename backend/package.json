@@ -1,0 +1,10 @@
+{
+  "name": "cachelab-backend",
+  "version": "1.0.0",
+  "description": "CacheLab core eviction algorithms and backend",
+  "type": "module",
+  "scripts": {
+    "test": "node --test test/**/*.test.js",
+    "trace": "node src/cache/traceCli.js"
+  }
+}
