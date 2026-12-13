@@ -169,6 +169,15 @@ describe('CacheLab Express API - Milestone 2', () => {
     assert.equal(updated.data.winner, compareRes.data.winner);
   });
 
+  it('GET /api/benchmark/report returns persisted Milestone 3 results.json', async () => {
+    const { status, data } = await requestJson('/api/benchmark/report');
+    assert.equal(status, 200);
+    assert.equal(data.config.n, 100000);
+    assert.equal(data.config.uniqueKeys, 5000);
+    assert.equal(data.workloadSummaries.length, 3);
+    assert.equal(data.matrix.length, 45);
+  });
+
   it('returns clean 400/404 JSON errors for invalid inputs, malformed JSON, and unknown routes', async () => {
     // Invalid policy
     const badPolicy = await requestJson('/api/simulate', {

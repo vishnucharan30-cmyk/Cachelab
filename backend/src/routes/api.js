@@ -1,3 +1,6 @@
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { Router } from 'express';
 import {
   POLICIES,
@@ -6,6 +9,9 @@ import {
   getLatestBenchmark,
 } from '../benchmark/simulator.js';
 import { generateWorkload, WORKLOAD_TYPES } from '../workload/generator.js';
+
+const currentDir = path.dirname(fileURLToPath(import.meta.url));
+const BENCHMARK_RESULTS_PATH = path.resolve(currentDir, '../../../benchmark/results.json');
 
 export class ValidationError extends Error {
   /**
@@ -162,6 +168,23 @@ export function createApiRouter() {
   router.get('/benchmark', (_req, res) => {
     const benchmark = getLatestBenchmark();
     res.json(benchmark);
+  });
+
+  router.get('/benchmark/report', (_req, res, next) => {
+    try {
+      if (!fs.existsSync(BENCHMARK_RESULTS_PATH)) {
+        return res.status(404).json({
+          error: {
+            code: 'BENCHMARK_NOT_FOUND',
+            message: 'Benchmark results.json has not been generated yet. Run npm run benchmark.',
+          },
+        });
+      }
+      const raw = fs.readFileSync(BENCHMARK_RESULTS_PATH, 'utf8');
+      return res.json(JSON.parse(raw));
+    } catch (err) {
+      return next(err);
+    }
   });
 
   return router;
