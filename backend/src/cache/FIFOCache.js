@@ -9,8 +9,8 @@ export class FIFOCache extends BaseCache {
   /**
    * @param {number} capacity
    */
-  constructor(capacity) {
-    super(capacity);
+  constructor(capacity, options) {
+    super(capacity, options);
     this._map = new Map();
     this._queue = new DoublyLinkedList();
   }

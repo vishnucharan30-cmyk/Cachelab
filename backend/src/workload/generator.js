@@ -47,8 +47,7 @@ function formatProductKey(index, uniqueKeys) {
 /**
  * Generates a Zipfian-skewed key sequence (popular bestseller items dominate).
  */
-function generateZipfian(n, uniqueKeys, rng) {
-  const exponent = 1.05;
+function generateZipfian(n, uniqueKeys, rng, exponent = 1.1) {
   const cdf = new Float64Array(uniqueKeys);
   let sum = 0;
   for (let i = 0; i < uniqueKeys; i += 1) {
@@ -143,10 +142,10 @@ function generateShift(n, uniqueKeys, rng) {
 
 /**
  * Generates a deterministic synthetic e-commerce workload key sequence.
- * @param {{ type: 'zipfian'|'recency'|'shift', n: number, uniqueKeys: number, seed?: number|string }} options
+ * @param {{ type: 'zipfian'|'recency'|'shift', n: number, uniqueKeys: number, seed?: number|string, exponent?: number }} options
  * @returns {{ type: string, n: number, uniqueKeys: number, seed: number|string, keys: string[] }}
  */
-export function generateWorkload({ type, n, uniqueKeys, seed = 42 }) {
+export function generateWorkload({ type, n, uniqueKeys, seed = 42, exponent = 1.1 }) {
   const normalizedType = String(type).toLowerCase();
   if (!WORKLOAD_TYPES.includes(normalizedType)) {
     throw new RangeError(`Unsupported workload type: ${type}`);
@@ -156,7 +155,7 @@ export function generateWorkload({ type, n, uniqueKeys, seed = 42 }) {
   let keys;
 
   if (normalizedType === 'zipfian') {
-    keys = generateZipfian(n, uniqueKeys, rng);
+    keys = generateZipfian(n, uniqueKeys, rng, exponent);
   } else if (normalizedType === 'recency') {
     keys = generateRecency(n, uniqueKeys, rng);
   } else {

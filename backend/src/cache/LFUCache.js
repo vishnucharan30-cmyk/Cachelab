@@ -10,8 +10,8 @@ export class LFUCache extends BaseCache {
   /**
    * @param {number} capacity
    */
-  constructor(capacity) {
-    super(capacity);
+  constructor(capacity, options) {
+    super(capacity, options);
     this._keyToNode = new Map();
     this._freqToList = new Map();
     this._minFreq = 0;

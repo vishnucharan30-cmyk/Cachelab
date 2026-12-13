@@ -5,6 +5,7 @@
   "type": "module",
   "scripts": {
     "start": "node src/index.js",
+    "benchmark": "node benchmark/run.js",
     "test": "node --test test/**/*.test.js",
     "trace": "node src/cache/traceCli.js"
   },

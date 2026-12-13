@@ -10,8 +10,8 @@ export class LRUCache extends BaseCache {
   /**
    * @param {number} capacity
    */
-  constructor(capacity) {
-    super(capacity);
+  constructor(capacity, options) {
+    super(capacity, options);
     this._map = new Map();
     this._list = new DoublyLinkedList();
   }

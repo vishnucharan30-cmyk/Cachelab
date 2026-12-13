@@ -5,12 +5,14 @@
 export class BaseCache {
   /**
    * @param {number} capacity
+   * @param {{ recordLog?: boolean }} [options]
    */
-  constructor(capacity) {
+  constructor(capacity, options = {}) {
     if (!Number.isInteger(capacity) || capacity < 0) {
       throw new RangeError(`Capacity must be a non-negative integer, got: ${capacity}`);
     }
     this.capacity = capacity;
+    this._recordLog = options.recordLog !== false;
     this._hits = 0;
     this._misses = 0;
     this._evictions = 0;
@@ -49,17 +51,22 @@ export class BaseCache {
   _recordGet(key, hit) {
     if (hit) {
       this._hits += 1;
-      this._accessLog.push({
-        step: this._accessLog.length + 1,
-        key,
-        hit: true,
-        status: 'hit',
-        evicted: null,
-      });
+      if (this._recordLog) {
+        this._accessLog.push({
+          step: this._accessLog.length + 1,
+          key,
+          hit: true,
+          status: 'hit',
+          evicted: null,
+        });
+      }
       return;
     }
 
     this._misses += 1;
+    if (!this._recordLog) {
+      return;
+    }
     const entry = {
       step: this._accessLog.length + 1,
       key,
@@ -79,6 +86,10 @@ export class BaseCache {
   _recordPut(key, evictedKey) {
     if (evictedKey !== null) {
       this._evictions += 1;
+    }
+
+    if (!this._recordLog) {
+      return;
     }
 
     const pending = this._pendingMisses.get(key);
